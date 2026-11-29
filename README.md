@@ -78,21 +78,21 @@ bash scripts/apply_plugin_ui.sh --restore
 ```
 
 覆盖 `pi-powerline-footer` 的启动欢迎页（`welcome.ts`）：提示语、已加载计数、最近会话与相对时间的文案。重启 pi 后生效。
-同一条维护线还含**三条用户授权行为补丁**（C 线 1 条 + F 线 2 条，均带 `id` / `reason` / `authorized_on` 与回退分支）：
+同一条维护线还含**两条用户授权行为补丁**（C 线 1 条 + F 线 1 条，均带 `id` / `reason` / `authorized_on` 与回退分支）：
 
 1. `welcome-header-eager-shell` —— 启动欢迎页先用空数据挂 header 立即上屏，取数完成后再换 header 重绘。
 2. `todo-settle-nudge`（**F 线首条**，字典 `i18n/plugin-logic.json`）—— `@juicesharp/rpiv-todo` 的
    `tool/response-envelope.ts`：结算动作（`update`→completed/deleted、`delete`）后若仍有 `in_progress` 残留，
    在工具返回里追加一行 `Unsettled:` 提醒；无触发条件时恒等返回。应用/还原：
    `python3 scripts/patch_plugin_ui.py --dict i18n/plugin-logic.json --apply|--restore`（应用后需 `/reload`）。
-3. `todo-overlay-cleanup`（**F 线第二条**，字典 `i18n/plugin-logic.json`）—— `@juicesharp/rpiv-todo` 的
-   `todo-overlay.ts`：全部结算后面板的隐藏路径只发非 forced `requestRender()`，widget 槽位不注销、高度不重排，
-   最后一帧 `○ Todos (n/n)` 滞留屏幕；改为隐藏后走 `update()`（空列表即标准注销）+ 一次强制重绘。
-   行为验收：`node scripts/probe_todo_overlay_cleanup.mjs`（触发 / 不触发 / 原版对照）。
 
 > **已退役的 C 线补丁**（2026-09-22，powerline 0.17.2）：`editor-chrome-thinking-border` 与
 > `dock-trim-primary-into-footer` —— 上游已原生实现同类改进（#221 边框跟随思考色、#217 次级详情复用 footer
 > 预留行）。退役前先跑两个探针确认未打补丁已达标（紫 6 / 灰 0、末行即状态行），再删除对应 `code_patches` 段。
+
+> **已退役的 F 线补丁**（2026-11-29，rpiv-todo 2.16.0）：`todo-overlay-cleanup` —— 上游重写了隐藏路径
+> （`hideCompletedTasksFromPreviousTurn()` 现直接 `this.update()`，注释写明「hiding the last row must unregister
+> the widget」），空面板注销已原生达成。`node scripts/probe_todo_overlay_cleanup.mjs` 转为上游行为回归哨兵。
 
 行为验收用真图形探针（pty 启动一次 pi，解码最终帧）：
 

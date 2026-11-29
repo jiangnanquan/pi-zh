@@ -35,9 +35,25 @@
     "label": "Mermaid 图表渲染",
     "description": "将 Mermaid 代码块渲染为终端 Unicode 图表"
   },
-  "cache-miss-notices": {
-    "label": "缓存未命中提示",
-    "description": "在会话记录中显示缓存成本与提供商恢复诊断提示"
+  "notices": {
+    "label": "通知项",
+    "description": "缓存未命中、缓存预热、压缩成本与推理丢弃的通知开关"
+  },
+  "cacheMisses": {
+    "label": "缓存未命中",
+    "description": "当响应重新计费了提示缓存的显著部分时显示通知"
+  },
+  "cacheWarming": {
+    "label": "缓存预热",
+    "description": "显示缓存预热请求的成本"
+  },
+  "compactionCosts": {
+    "label": "压缩成本",
+    "description": "显示压缩与分支摘要的成本"
+  },
+  "reasoningDrops": {
+    "label": "推理丢弃",
+    "description": "当服务商从请求中丢弃推理项时显示通知"
   },
   "collapse-changelog": {
     "label": "折叠更新日志",
@@ -46,10 +62,6 @@
   "quiet-startup": {
     "label": "静默启动",
     "description": "禁用启动时的冗长信息打印（header：仅保留启动头部）"
-  },
-  "install-telemetry": {
-    "label": "安装与更新遥测",
-    "description": "在检测到版本更新后发送匿名版本/更新探测请求"
   },
   "default-project-trust": {
     "label": "默认项目信任策略",
@@ -85,7 +97,7 @@
   },
   "fullscreen-copy-on-select": {
     "label": "全屏划选自动复制",
-    "description": "全屏模式下划选文字自动复制到剪贴板；禁用后使用 Ctrl+X 复制"
+    "description": "全屏模式下划选文字自动复制到剪贴板；禁用后使用 ${keyDisplayText(\"app.message.copy\")} 复制"
   },
   "theme": {
     "label": "主题配色",
@@ -136,7 +148,7 @@
     "description": "在支持的终端标签栏中显示 OSC 9;4 实时任务进度条"
   },
 
-  "anthropic-extra-usage": {
+  "anthropicExtraUsage": {
     "label": "Anthropic 额外用量警告",
     "description": "当 Anthropic 订阅授权可能产生付费额外用量时弹出警告"
   },

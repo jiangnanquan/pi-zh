@@ -79,7 +79,7 @@ items = [
     { id: "autocompact", label: "Auto-compact", description: "Automatically compact context when it gets too large" },
     { id: "steering-mode", label: "Steering mode", description: "Enter while streaming queues steering messages. 'one-at-a-time': deliver one, wait for response. 'all': deliver all at once." },
     { id: "follow-up-mode", label: "Follow-up mode", description: `${followUpKey} queues follow-up messages until agent stops. 'one-at-a-time': deliver one, wait for response. 'all': deliver all at once.` },
-    { id: "cache-miss-notices", label: "Cache miss notices", description: "Show transcript notices for cache costs and provider recovery diagnostics" }
+    { key: "cacheMisses", label: "Cache misses", description: "Show a notice when a response re-bills a significant part of the prompt cache" }
 ];
 """
         patched, count = patch_engine.patch_settings(sample_code, settings)
@@ -89,8 +89,10 @@ items = [
         self.assertIn('"实时转向模式"', patched)
         self.assertIn('"跟进消息模式"', patched)
         self.assertIn('`${followUpKey} 排队跟进', patched)
-        self.assertIn('"缓存未命中提示"', patched)
-        self.assertIn('"在会话记录中显示缓存成本与提供商恢复诊断提示"', patched)
+        # 1.7.0 起布尔开关改为 { key: "x", label, description } 数据表，id 由 toggle.key 拼出
+        self.assertIn('key: "cacheMisses"', patched, "开关项锚点 key 必须原样保留")
+        self.assertIn('"缓存未命中"', patched, "key 锚点同样应命中 label")
+        self.assertIn('"当响应重新计费了提示缓存的显著部分时显示通知"', patched)
 
     def test_red_line_identifier_isolation(self):
         """红线测试：字面量替换不得误伤变量名或标识符"""
@@ -133,7 +135,7 @@ hintText="Only showing models from configured providers. Use /login to add provi
 this.listContainer.addChild(new Text(theme.fg("muted","  No matching models"),0,0));
 this.refreshStatusMessage="Model catalogs refreshed.";
 this.addChild(new Text(theme.fg("dim",`  ${keyDisplayText("tui.select.confirm")} to select \\xB7 ${keyDisplayText("app.models.save")} to set as default \\xB7 ${keyDisplayText("tui.select.cancel")} to cancel`),0,0));
-const hint="  Type to filter \\xB7 Enter to select \\xB7 Esc to go back";
+const hint=`  Type to filter \\xB7 ${keysHint}`;
 """
         patched, count = patch_engine.patch_cli_and_ui(sample_chunk, cli, ui)
         self.assertGreaterEqual(count, 5)
@@ -143,7 +145,8 @@ const hint="  Type to filter \\xB7 Enter to select \\xB7 Esc to go back";
         self.assertIn("确认选择 ·", patched)
         self.assertIn("设为默认 ·", patched)
         self.assertIn("取消`", patched)
-        self.assertIn("输入文字过滤 · Enter 确认选择 · Esc 返回", patched)
+        # 1.7.0 起键位提示改为 `${keyText(...)}` 运行时插值，锚点必须保留 `${keysHint}`
+        self.assertIn("输入文字筛选 · ${keysHint}", patched)
 
     def test_update_notice_contract(self):
         """启动升级通知汉化：6 条文案命中，且不误伤 collapseChangelog 属性名

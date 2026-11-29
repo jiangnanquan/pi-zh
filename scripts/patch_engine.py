@@ -16,7 +16,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SUPPORTED_VERSIONS = ["0.85.1", "0.86.1", "0.87.0", "0.87.1", "0.99.0", "0.99.1", "0.99.2", "1.0.0", "1.0.1", "1.0.2", "1.0.3", "1.0.4", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.5.1", "1.5.2", "1.6.0"]
+SUPPORTED_VERSIONS = ["0.85.1", "0.86.1", "0.87.0", "0.87.1", "0.99.0", "0.99.1", "0.99.2", "1.0.0", "1.0.1", "1.0.2", "1.0.3", "1.0.4", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.5.1", "1.5.2", "1.6.0", "1.7.0"]
 
 # 次级 chunk 的选取规则：chunk 里至少命中 CHUNK_PHRASE_MIN_COUNT 条长度≥ CHUNK_PHRASE_MIN_LEN
 # 的字典键，才纳入目标清单（主 chunk 按内容标记选取，不受此限）。
@@ -223,15 +223,30 @@ def patch_settings(content: str, settings_dict: dict) -> tuple[str, int]:
     """
     汉化交互设置菜单 label 和 description
     支持单引号、双引号、反引号以及内嵌引号与模版表达式
+
+    锚点两种形态（1.7.0 起上游把「布尔开关表」抽成数据驱动的 ToggleSettingsSubmenu，
+    条目不再是 `id: "x"` 字面量，而是 `{ key: "x", label, description }`，id 由
+    `id: toggle.key` 在运行时拼出）：
+      ① 列表项：`{ id: "<item_id>", label, description }` —— 优先；
+      ② 开关项：`{ key: "<item_id>", label, description }` —— ①未命中时回退。
+    两者都要求 item_id 与字典键逐字相同，因此字典键必须用上游的**真实**标识符
+    （kebab-case 的列表项用连字符，camelCase 的开关项用驼峰）。
     """
     replaced_count = 0
     for item_id, item in settings_dict.items():
         zh_label = item.get("label")
         zh_desc = item.get("description")
 
+        # 先 id 后 key：两种形态互斥，取「本文件里确实存在」的那一个锚点
+        anchors = (r'\bid\s*:\s*["\']' + re.escape(item_id) + r'["\']',
+                   r'\bkey\s*:\s*["\']' + re.escape(item_id) + r'["\']')
+        anchor = next((a for a in anchors if re.search(a, content)), None)
+        if anchor is None:
+            continue
+
         if zh_label:
             pattern_label = re.compile(
-                r'(\bid\s*:\s*["\']' + re.escape(item_id) + r'["\'][\s\S]{0,150}?\blabel\s*:\s*)(["\'])(.*?)\2'
+                r'(' + anchor + r'[\s\S]{0,150}?\blabel\s*:\s*)(["\'])(.*?)\2'
             )
             new_content, n = pattern_label.subn(r'\g<1>\g<2>' + zh_label + r'\g<2>', content)
             if n > 0:
@@ -240,7 +255,7 @@ def patch_settings(content: str, settings_dict: dict) -> tuple[str, int]:
 
         if zh_desc:
             pattern_desc = re.compile(
-                r'(\bid\s*:\s*["\']' + re.escape(item_id) + r'["\'][\s\S]{0,350}?\bdescription\s*:\s*)(["\'`])([\s\S]*?)\2'
+                r'(' + anchor + r'[\s\S]{0,350}?\bdescription\s*:\s*)(["\'`])([\s\S]*?)\2'
             )
             new_content, n = pattern_desc.subn(r'\g<1>\g<2>' + zh_desc + r'\g<2>', content)
             if n > 0:

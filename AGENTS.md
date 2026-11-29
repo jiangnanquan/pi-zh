@@ -56,7 +56,8 @@
 4. 一键还原可用：`bash scripts/apply_patch.sh --restore` 能还原官方原版（`pi --help` 恢复英文），`bash scripts/install_plugin_i18n.sh --uninstall` 能卸载插件简介汉化，`bash scripts/apply_plugin_ui.sh --restore` 能还原插件 UI 英文，`bash scripts/install_bundle.sh --uninstall --keep-packages` 能精确回滚扩展环境（配置字段恢复原值、本包文件删除或还原）。
 5. 已退役行为补丁的**上游行为回归哨兵**（不是「补丁是否生效」的验收——那两条补丁已于 2026-09-22 退役，改由上游原生实现）：
    - `python3 scripts/probe_editor_border.py` 判定「editor 边框仍跟随 pi 思考层级色」（editor 宽度 ≥100 列的紫色 thinking 边框行 ≥4 且多于同宽度灰行；**未打补丁就应通过**，回退即说明上游改了行为，需重新评估是否要 C 线补丁）；
-   - `python3 scripts/probe_dock_rows.py` 判定「屏幕最后一行即主状态行、无重复渲染、无回显行」（同理：未打补丁即应通过；上游回归时才需重新评估 dock 类补丁）。
+   - `python3 scripts/probe_dock_rows.py` 判定「屏幕最后一行即主状态行、无重复渲染、无回显行」（同理：未打补丁即应通过；上游回归时才需重新评估 dock 类补丁）。**前置：`tuiMode: "fullscreen"`** —— 行内模式（`regular`）下编辑器之后是终端未触碰的空白行，该断言不适用，不代表上游回归；
+   - `node scripts/probe_todo_overlay_cleanup.mjs` 判定「全部结算后面板注销（`setWidget → undefined`）」与「仍有未完成任务时只刷新」（F2 已于 2026-11-29 随 rpiv-todo 2.16.0 退役，未打补丁即应通过）。
 6. 代码与配置中无敏感凭据、个人路径或测试脏文件残留。
 7. 功能补丁（维护线 F）可回归验证：`python3 scripts/patch_plugin_ui.py --dict i18n/plugin-logic.json --check` 全部命中；`--apply` 后 jiti 体检通过（含 `verify_expect` 源码标记），且触发 / 不触发两条路径实测符合预期；`--restore` 能还原官方原版并清理备份。
 8. 交付闭环：通过全部单测、冒烟与行为探针后，更新 `00_状态.md` 与文档，规范执行本地 Git 原子提交；主动询问用户是否推送远端（`git push`），或在用户已授权时直接推送闭环。
