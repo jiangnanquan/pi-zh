@@ -396,7 +396,19 @@
     "If pnpm reports missing package versions, its cached registry metadata may be stale.": "若 pnpm 报缺少包版本，其缓存的仓库元数据可能已过期",
     "Missing required color tokens:": "缺少必需的颜色变量:",
     "Please add these colors to your theme's \"colors\" object.": "请把这些颜色加入主题的 \"colors\" 对象。",
-    "See the built-in themes (dark.json, light.json) for reference values.": "可参考内置主题（dark.json、light.json）的取值。"
+    "See the built-in themes (dark.json, light.json) for reference values.": "可参考内置主题（dark.json、light.json）的取值。",
+    "`Logged in to ${providerName}`": "`已登录 ${providerName}`",
+    "`Saved API key for ${providerName}`": "`已保存 ${providerName} 的 API 密钥`",
+    "Sign in with Google (AI Ultra)": "使用 Google 登录（AI Ultra）",
+    "Google AI Ultra plan connected": "已连接 Google AI Ultra 套餐",
+    "Requests on the Google AI Ultra plan follow Google's Unpaid Services terms: Google may log and review prompts and responses.": "Google AI Ultra 套餐的请求遵循 Google 未付费服务条款：Google 可能会记录并审核提示词与回复。",
+    "Unpaid Services terms": "未付费服务条款",
+    "Continue with Google in your browser. If the browser is on another machine, paste the final URL from its address bar here:": "请在浏览器中使用 Google 继续登录。若浏览器在另一台机器上，请在此处粘贴地址栏中的最终 URL：",
+    "Finishing sign-in...": "正在完成登录...",
+    "Sign in with ChatGPT": "使用 ChatGPT 登录",
+    "Complete sign-in in your browser. If the callback does not complete, paste the final redirect URL here.": "请在浏览器中完成登录。若回调未完成，请在此处粘贴最终重定向 URL。",
+    "Complete login in your browser, or paste the final redirect URL here:": "在浏览器中完成登录，或在此处粘贴最终重定向 URL:",
+    "Exchanging authorization code for tokens...": "正在用授权码换取令牌..."
   },
   "startup_hints": {
     "interrupt": "中断",

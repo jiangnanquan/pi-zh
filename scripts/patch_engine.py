@@ -16,7 +16,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SUPPORTED_VERSIONS = ["0.85.1", "0.86.1", "0.87.0", "0.87.1", "0.99.0", "0.99.1", "0.99.2", "1.0.0", "1.0.1", "1.0.2", "1.0.3", "1.0.4", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.5.1", "1.5.2", "1.6.0", "1.7.0", "1.8.0"]
+SUPPORTED_VERSIONS = ["0.85.1", "0.86.1", "0.87.0", "0.87.1", "0.99.0", "0.99.1", "0.99.2", "1.0.0", "1.0.1", "1.0.2", "1.0.3", "1.0.4", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.5.1", "1.5.2", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.9.1", "1.10.0"]
 
 # 次级 chunk 的选取规则：chunk 里至少命中 CHUNK_PHRASE_MIN_COUNT 条长度≥ CHUNK_PHRASE_MIN_LEN
 # 的字典键，才纳入目标清单（主 chunk 按内容标记选取，不受此限）。
@@ -428,6 +428,9 @@ def collect_target_files(pkg_dir: Path, literal_keys_list=None) -> list:
         pkg_dir / "dist" / "modes" / "interactive" / "components" / "radius-login-selector.js",
         pkg_dir / "dist" / "bundle" / "chunks" / "anthropic.js",
         pkg_dir / "dist" / "bundle" / "chunks" / "radius.js",
+        # 1.9.0+ 新增展示面：Google AI Ultra 套餐登录与 OpenAI ChatGPT 订阅登录
+        pkg_dir / "dist" / "bundle" / "chunks" / "google-ai-ultra.js",
+        pkg_dir / "dist" / "bundle" / "chunks" / "openai-chatgpt.js",
     ]
 
     # 3. 内置扩展：0.99.0 起 mcp / codemode / tool-search / llama 以扩展模块形态发布，
