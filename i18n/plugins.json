@@ -184,6 +184,11 @@
       "source": "pi-subagents",
       "en": "Show or toggle the default-off subagent watchdog",
       "zh": "查看或切换子代理看门狗（默认关闭）"
+    },
+    "usage": {
+      "source": "@patrick-lindemann/pi-usage",
+      "en": "Show subscription usage and balances. Switch providers with Tab, or name one: `/usage <provider>`",
+      "zh": "查看订阅用量与余额。按 Tab 切换服务商，或指定名称：`/usage <provider>`"
     }
   }
 }
